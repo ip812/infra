@@ -7,8 +7,6 @@ resources:
 # - fluent.yaml
 - postgres.yaml
 - blog.yaml
-# - otel-col.yaml
-# - victoria.yaml
 
 # cert-manager comes from base but is not wanted on this cluster
 patches:

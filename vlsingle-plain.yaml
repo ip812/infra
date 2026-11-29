@@ -1,0 +1,95 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: victoria
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vlsingle
+  namespace: victoria
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vlsingle
+  namespace: victoria
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vlsingle
+  namespace: victoria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vlsingle
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: vlsingle
+    spec:
+      serviceAccountName: vlsingle
+      containers:
+        - name: vlsingle
+          image: victoriametrics/victoria-logs:v1.53.0
+          args:
+            - -httpListenAddr=:9428
+            - -retentionPeriod=7d
+            - -storageDataPath=/victoria-logs-data
+          ports:
+            - containerPort: 9428
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9428
+            periodSeconds: 5
+            failureThreshold: 10
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - |
+                    until wget -qO- http://localhost:9428/health; do sleep 2; done
+                    printf '{"create":{}}\n{"_msg":"dummy log entry","_time":"0","host":"poststart"}\n' \
+                      | wget -qO- --post-data @- \
+                        --header='Content-Type: application/json' \
+                        http://localhost:9428/insert/elasticsearch/_bulk
+          resources:
+            requests:
+              cpu: 150m
+              memory: 500Mi
+            limits:
+              cpu: 1200m
+              memory: 1500Mi
+          volumeMounts:
+            - name: data
+              mountPath: /victoria-logs-data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: vlsingle
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vlsingle
+  namespace: victoria
+spec:
+  selector:
+    app: vlsingle
+  ports:
+    - port: 9428
+      targetPort: 9428
