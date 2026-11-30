@@ -43,11 +43,11 @@ spec:
           level: info
       pipelines:
         logs:
-          receivers: 
+          receivers:
             - otlp
-          processors: 
+          processors:
             - memory_limiter
-            - batch 
+            - batch
           exporters:
             - debug
             - otlphttp/victorialogs
