@@ -5,13 +5,13 @@ set -euo pipefail
 apt update -y
 apt install -y wireguard
 
-# Add SSH keys for the CI/CD runner
+# Add SSH keys for the CI/CD runner.
 mkdir -p /root/.ssh
 echo "${cicd_ssh_public_key}" >> /root/.ssh/authorized_keys
 chmod 700 /root/.ssh
 chmod 600 /root/.ssh/authorized_keys
 
-# Join the WireGuard network
+# Join the WireGuard network.
 echo "[Interface]" >> /etc/wireguard/wg0.conf
 echo "PrivateKey = ${wg_private_key}" >> /etc/wireguard/wg0.conf
 echo "Address = ${wg_address}/24" >> /etc/wireguard/wg0.conf
@@ -26,7 +26,7 @@ chmod 600 /etc/wireguard/wg0.conf
 systemctl enable wg-quick@wg0
 systemctl start wg-quick@wg0
 
-# Wait for the WireGuard tunnel to establish a handshake with the WireGuard server
+# Wait for the WireGuard tunnel to establish a handshake with the WireGuard server.
 for i in $(seq 1 30); do
   if wg show wg0 latest-handshakes | awk '{ exit ($2 == 0) }'; then
     break
@@ -34,7 +34,7 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
-# Trigger the "kubeadm-init" Ansible playbook
+# Trigger the "kubeadm-init" Ansible playbook.
 curl -fsSL -X POST \
     -H "Accept: application/vnd.github+json" \
     -H "Authorization: Bearer ${gh_access_token}" \
