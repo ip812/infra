@@ -1,0 +1,59 @@
+# Bootstrap the single multi-node "helios" Kubernetes cluster.
+#
+# Topology:
+#   control-plane = the bare-metal Proxmox host (10.0.0.1, also the WG hub),
+#                   kept tainted (no user workloads).
+#   workers       = 1 Proxmox VM (10.0.0.5) + 1 AWS EC2 (10.0.0.4).
+# Nodes communicate over the WireGuard 10.0.0.0/24 mesh.
+#
+# Plays run top-to-bottom in a single invocation, so worker join cannot start
+# until the control-plane (API + Cilium + CSI) is fully up. The join command is
+# passed from the CP to the workers via a host fact (hostvars).
+#
+# Required extra-vars (passed from CI):
+#   dp_token, gh_access_token, backups_access_key_id,
+#   backups_secret_access_key, cf_account_id
+
+- name: Prepare all nodes
+  hosts: controlplane:workers
+  become: yes
+  gather_facts: yes
+  tasks:
+    - import_tasks: tasks/common.yml
+    - import_tasks: tasks/cri-containerd.yml
+    - import_tasks: tasks/crictl.yml
+    - import_tasks: tasks/helm.yml
+    - import_tasks: tasks/kubeadm-install.yml
+    # Pin kubelet InternalIP to the WG IP before init/join.
+    - import_tasks: tasks/kubelet-node-ip.yml
+
+- name: Install control-plane tooling
+  hosts: controlplane
+  become: yes
+  gather_facts: yes
+  tasks:
+    # etcdctl/etcdutl and AWS CLI (for kubeconfig upload) are only needed on
+    # the control-plane node. Both rely on the dpkg_arch fact set in the
+    # cri-containerd play above.
+    - import_tasks: tasks/etcd-tools.yml
+    - import_tasks: tasks/aws-cli.yml
+
+- name: Initialize control-plane
+  hosts: controlplane
+  become: yes
+  gather_facts: yes
+  tasks:
+    - import_tasks: tasks/kubeadm-init.yml
+    - import_tasks: tasks/cni-cilium.yml
+    - import_tasks: tasks/csi-local-path.yml
+    - import_tasks: tasks/cp-join-command.yml
+    - import_tasks: tasks/fluxcd.yml
+    - import_tasks: tasks/upload-kubeconfig.yml
+
+- name: Join workers
+  hosts: workers
+  become: yes
+  gather_facts: yes
+  serial: 1
+  tasks:
+    - import_tasks: tasks/kubeadm-join.yml

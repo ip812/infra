@@ -1,5 +1,5 @@
 ---
-name: Ansible Common Utils Prod
+name: Ansible Common Utils
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
 # Core Ansible jobs share the same WireGuard identity (10.0.0.3), so they should
 # wait for each other.
 concurrency:
-  group: ansible-prod
+  group: ansible-helios
   cancel-in-progress: false
 
 jobs:

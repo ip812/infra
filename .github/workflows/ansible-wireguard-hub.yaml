@@ -1,5 +1,5 @@
 ---
-name: Ansible WireGuard Hub Prod
+name: Ansible WireGuard Hub
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
 # Core Ansible jobs share the same WireGuard identity (10.0.0.3), so they should
 # wait for each other.
 concurrency:
-  group: ansible-prod
+  group: ansible-helios
   cancel-in-progress: false
 
 jobs:
@@ -56,10 +56,6 @@ jobs:
             --extra-vars wg_cicd_public_key=${{ secrets.WG_CICD_PUBLIC_KEY }}
             --extra-vars wg_shoot_work_01_public_key=${{ secrets.WG_SHOOT_WORK_01_PUBLIC_KEY }}
             --extra-vars wg_shoot_o11y_01_public_key=${{ secrets.WG_SHOOT_O11Y_01_PUBLIC_KEY }}
-            --extra-vars wg_shoot_mgnt_01_public_key=${{ secrets.WG_SHOOT_MGNT_01_PUBLIC_KEY }}
-            --extra-vars wg_cicd_shoot_work_01_public_key=${{ secrets.WG_CI_CD_SHOOT_WORK_01_PUBLIC_KEY }}
-            --extra-vars wg_cicd_shoot_o11y_01_public_key=${{ secrets.WG_CI_CD_SHOOT_O11Y_01_PUBLIC_KEY }}
-            --extra-vars wg_cicd_shoot_mgnt_01_public_key=${{ secrets.WG_CI_CD_SHOOT_MGNT_01_PUBLIC_KEY }}
 
       - name: Tear down WireGuard
         if: always()

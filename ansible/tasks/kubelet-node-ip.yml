@@ -1,0 +1,19 @@
+# Writes a kubelet systemd drop-in that pins --node-ip to this node's
+# WireGuard IP, BEFORE kubeadm init/join runs, so the node registers its
+# InternalIP as the WG IP from the start. Applied to every node.
+
+- name: Ensure kubelet systemd drop-in directory
+  file:
+    path: /etc/systemd/system/kubelet.service.d
+    state: directory
+    mode: "0755"
+
+- name: Write kubelet node-ip drop-in
+  template:
+    src: templates/kubelet-node-ip.conf.j2
+    dest: /etc/systemd/system/kubelet.service.d/20-node-ip.conf
+    mode: "0644"
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes

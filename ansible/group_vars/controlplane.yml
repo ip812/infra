@@ -1,0 +1,2 @@
+# Control-plane node = the bare-metal Proxmox host, which runs the PVE kernel.
+bcc_headers_pkg: "pve-headers-{{ ansible_facts['kernel'] }}"

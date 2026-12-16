@@ -12,8 +12,9 @@
     --version {{ cilium_version }}
     --namespace kube-system
     --set kubeProxyReplacement=true
-    --set k8sServiceHost={{ node_ip.stdout }}
+    --set k8sServiceHost={{ k8s_endpoint_ip }}
     --set k8sServicePort=6443
+    --set MTU={{ cilium_mtu }}
     --set operator.replicas=1
     --set ipam.mode=kubernetes
     --set hubble.relay.enabled=true
