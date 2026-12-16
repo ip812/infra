@@ -1,0 +1,5 @@
+# Force kubelet to register this node's InternalIP as its WireGuard IP.
+# Without this, kubelet picks the default-route address (the AWS VPC NIC or the
+# VM's LAN IP), which is unreachable across the WG mesh and breaks Cilium.
+[Service]
+Environment="KUBELET_EXTRA_ARGS=--node-ip={{ node_wg_ip }}"

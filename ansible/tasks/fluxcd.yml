@@ -32,7 +32,7 @@
     --owner={{ org }}
     --repository=infra
     --branch=main
-    --path=k8s/overlays/{{ env }}/{{ flux_path_suffix }}
+    --path=k8s/overlays/{{ cluster_name }}
     --read-write-key=true
     --personal=false
     --timeout=10m

@@ -1,0 +1,15 @@
+# Runs on each worker node. Joins the cluster using the join command generated
+# on the control-plane node. The kubelet --node-ip drop-in (written in the
+# "prepare all nodes" play) ensures the worker registers with its WireGuard IP.
+
+- name: Check if node has already joined
+  stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf
+
+- name: Join the cluster
+  command: >
+    {{ hostvars[groups['controlplane'][0]].worker_join_command }}
+    --node-name {{ inventory_hostname }}
+  when: not kubelet_conf.stat.exists
+  no_log: true

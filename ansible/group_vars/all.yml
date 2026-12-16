@@ -1,0 +1,23 @@
+# Shared across every helios node (control-plane + workers).
+
+org: "ip812"
+cluster_name: "helios"
+
+# Control-plane endpoint / API server address. The cluster is meshed over
+# WireGuard, so every node must reach the API server on its WG IP and must
+# register its own InternalIP as its WG IP (node_wg_ip, set per host in the
+# inventory). See templates/kubeadm-config.yaml.j2 and the kubelet node-ip
+# drop-in in cluster.yml.
+k8s_endpoint_ip: "10.0.0.1"
+
+# Version pins (previously inline in kubeadm-init.yml).
+k8s_major: "1"
+k8s_minor: "35"
+k8s_patch: "6"
+cilium_version: "1.19.4"
+local_path_version: "v0.0.36"
+etcd_version: "v3.6.12"
+
+# WireGuard adds ~60-80 bytes of overhead and worker<->worker traffic hairpins
+# through the control-plane hub, so Cilium runs with a conservative MTU.
+cilium_mtu: 1380

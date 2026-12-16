@@ -1,0 +1,21 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  # Bind/advertise the API server on the WireGuard interface, not the host's
+  # default-route NIC. Worker nodes reach it over the WG mesh.
+  advertiseAddress: {{ k8s_endpoint_ip }}
+  bindPort: 6443
+nodeRegistration:
+  name: {{ inventory_hostname }}
+  kubeletExtraArgs:
+    # Register this node's InternalIP as its WG IP. Critical for Cilium's
+    # node-to-node tunnels over WireGuard.
+    - name: node-ip
+      value: {{ node_wg_ip }}
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: {{ k8s_major }}.{{ k8s_minor }}.{{ k8s_patch }}
+controlPlaneEndpoint: {{ k8s_endpoint_ip }}:6443
+networking:
+  podSubnet: 10.244.0.0/16
