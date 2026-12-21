@@ -39,9 +39,8 @@ runs:
         sudo chmod 600 /etc/wireguard/wg0.conf
         sudo wg-quick up wg0
 
-        # Split DNS: resolve internal homelab names via 10.0.0.1 over the tunnel,
-        # but keep the runner's public resolver for everything else (R2 backend,
-        # provider registry). A global `DNS =` in wg0.conf would hijack all
-        # lookups and break resolution of public hosts -> getaddrinfo EAI_AGAIN.
-        sudo resolvectl dns wg0 10.0.0.1
-        sudo resolvectl domain wg0 '~wireguard.ip812.com'
+        # Resolve the one internal homelab host directly to its tunnel IP via
+        # /etc/hosts, bypassing systemd-resolved (127.0.0.53). A global `DNS =`
+        # in wg0.conf would instead hijack ALL lookups through 10.0.0.1 and break
+        # resolution of public hosts (R2 backend, provider registry) -> EAI_AGAIN.
+        echo "10.0.0.1 proxmox.wireguard.ip812.com" | sudo tee -a /etc/hosts > /dev/null
