@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - terraform/prod/**
+      - terraform/**
   workflow_dispatch:
 
 # The Cloudflare R2 backend doesn't support state locking, so concurrent
@@ -24,7 +24,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: terraform/prod
+        working-directory: terraform
 
     env:
       AWS_ACCESS_KEY_ID:                   ${{ secrets.BACKUPS_ACCESS_KEY_ID }}
