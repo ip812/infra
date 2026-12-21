@@ -4,12 +4,11 @@ kind: Kustomization
 resources:
 - namespace.yaml
 - secret.yaml
-- helmrepository.yaml
 - helmrelease.yaml
 # configMapGenerator:
-#   - name: clickstack-operators-values
-#     namespace: clickstack-operators 
+#   - name: clickstack-values
+#     namespace: clickstack
 #     options:
 #       disableNameSuffixHash: true
 #     files:
-#       - values.yaml=../../../../values/clickstack-operators.yaml
+#       - values.yaml=../../../values/clickstack.yaml
