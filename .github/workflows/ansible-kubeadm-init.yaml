@@ -32,9 +32,9 @@ jobs:
           WG_CICD_MGNT_PRIVATE_KEY: ${{ secrets.WG_CI_CD_SHOOT_MGNT_01_PRIVATE_KEY }}
         run: |
           case "${TARGET_VM}" in
-            prod-shoot-work-01-*) addr=10.0.0.11/24; key="${WG_CICD_WORK_PRIVATE_KEY}" ;;
-            prod-shoot-o11y-01-*) addr=10.0.0.12/24; key="${WG_CICD_O11Y_PRIVATE_KEY}" ;;
-            prod-shoot-mgnt-01-*) addr=10.0.0.13/24; key="${WG_CICD_MGNT_PRIVATE_KEY}" ;;
+            shoot-work-01-*) addr=10.0.0.11/24; key="${WG_CICD_WORK_PRIVATE_KEY}" ;;
+            shoot-o11y-01-*) addr=10.0.0.12/24; key="${WG_CICD_O11Y_PRIVATE_KEY}" ;;
+            shoot-mgnt-01-*) addr=10.0.0.13/24; key="${WG_CICD_MGNT_PRIVATE_KEY}" ;;
             *) echo "::error::No WireGuard CI peer mapped for TARGET_VM='${TARGET_VM}'"; exit 1 ;;
           esac
           echo "address=${addr}" >> "$GITHUB_OUTPUT"

@@ -87,7 +87,7 @@ resource "aws_instance" "this" {
     wg_proxmox_public_key = var.wg_proxmox_public_key
     org                   = local.org
     gh_access_token       = var.gh_access_token
-    dispatch_target       = "prod-shoot-work-01-1"
+    dispatch_target       = "shoot-work-01-1"
   })
 
   root_block_device {
