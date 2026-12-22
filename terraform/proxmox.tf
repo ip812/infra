@@ -11,22 +11,22 @@ locals {
   }
 
   pm_vms = {
-    "shoot-o11y-01" = {
-      dispatch_target = "shoot-o11y-01-1"
-      wg_address      = "10.0.0.5"
-      wg_private_key  = var.wg_shoot_o11y_01_private_key
-      cores           = 6
-      memory          = 8192
-      disk_size       = 30
-    }
-    "shoot-mgnt-01" = {
-      dispatch_target = "shoot-mgnt-01-1"
-      wg_address      = "10.0.0.6"
-      wg_private_key  = var.wg_shoot_mgnt_01_private_key
-      cores           = 2
-      memory          = 4096
-      disk_size       = 20
-    }
+    # "shoot-o11y-01" = {
+    #   dispatch_target = "shoot-o11y-01-1"
+    #   wg_address      = "10.0.0.5"
+    #   wg_private_key  = var.wg_shoot_o11y_01_private_key
+    #   cores           = 6
+    #   memory          = 8192
+    #   disk_size       = 30
+    # }
+    # "shoot-mgnt-01" = {
+    #   dispatch_target = "shoot-mgnt-01-1"
+    #   wg_address      = "10.0.0.6"
+    #   wg_private_key  = var.wg_shoot_mgnt_01_private_key
+    #   cores           = 2
+    #   memory          = 4096
+    #   disk_size       = 20
+    # }
   }
 }
 
@@ -66,7 +66,7 @@ resource "proxmox_virtual_environment_file" "user_data" {
 resource "proxmox_virtual_environment_vm" "this" {
   for_each = local.pm_vms
 
-  name      = "${local.org}-${local.env}-${each.key}"
+  name      = each.key
   node_name = try(each.value.node_name, local.pm_defaults.node_name)
 
   agent {
