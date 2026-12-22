@@ -32,12 +32,28 @@
     return_content: yes
   register: cilium_cli_stable
 
+- name: Download cilium-cli
+  get_url:
+    url: "https://github.com/cilium/cilium-cli/releases/download/{{ cilium_cli_stable.content | trim }}/cilium-linux-{{ dpkg_arch.stdout }}.tar.gz"
+    dest: /tmp/cilium-cli.tar.gz
+    timeout: 60
+  register: cilium_cli_download
+  until: cilium_cli_download is succeeded
+  retries: 5
+  delay: 10
+  when: not ansible_check_mode
+
 - name: Install cilium-cli
   unarchive:
-    src: "https://github.com/cilium/cilium-cli/releases/download/{{ cilium_cli_stable.content | trim }}/cilium-linux-{{ dpkg_arch.stdout }}.tar.gz"
+    src: /tmp/cilium-cli.tar.gz
     dest: /usr/local/bin
     remote_src: yes
     creates: /usr/local/bin/cilium
+
+- name: Remove cilium-cli download
+  file:
+    path: /tmp/cilium-cli.tar.gz
+    state: absent
 
 - name: Wait for Cilium to converge
   command: cilium status --wait
