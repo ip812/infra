@@ -60,6 +60,7 @@ jobs:
             --extra-vars wg_cicd_shoot_work_01_public_key=${{ secrets.WG_CI_CD_SHOOT_WORK_01_PUBLIC_KEY }}
             --extra-vars wg_cicd_shoot_o11y_01_public_key=${{ secrets.WG_CI_CD_SHOOT_O11Y_01_PUBLIC_KEY }}
             --extra-vars wg_cicd_shoot_mgnt_01_public_key=${{ secrets.WG_CI_CD_SHOOT_MGNT_01_PUBLIC_KEY }}
+            --extra-vars wg_cicd_helios_public_key=${{ secrets.WG_CI_CD_HELIOS_PUBLIC_KEY }}
 
       - name: Tear down WireGuard
         if: always()

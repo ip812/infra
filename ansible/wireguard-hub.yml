@@ -20,6 +20,9 @@
       - name: CI/CD shoot-mgnt-01
         public_key: "{{ wg_cicd_shoot_mgnt_01_public_key }}"
         allowed_ips: 10.0.0.13/32
+      - name: CI/CD helios
+        public_key: "{{ wg_cicd_helios_public_key }}"
+        allowed_ips: 10.0.0.14/32
       - name: shoot-work-01
         public_key: "{{ wg_shoot_work_01_public_key }}"
         allowed_ips: 10.0.0.4/32
