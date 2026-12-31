@@ -36,9 +36,7 @@ jobs:
             shoot-work-01-*) addr=10.0.0.11/24; key="${WG_CICD_WORK_PRIVATE_KEY}" ;;
             shoot-o11y-01-*) addr=10.0.0.12/24; key="${WG_CICD_O11Y_PRIVATE_KEY}" ;;
             shoot-mgnt-01-*) addr=10.0.0.13/24; key="${WG_CICD_MGNT_PRIVATE_KEY}" ;;
-            # helios runs on the Proxmox host but has its own per-cluster CI/CD
-            # peer, so its kubeadm job can run in parallel with the others.
-            helios) addr=10.0.0.14/24; key="${WG_CICD_HELIOS_PRIVATE_KEY}" ;;
+            helios-*)        addr=10.0.0.14/24; key="${WG_CICD_HELIOS_PRIVATE_KEY}" ;;
             *) echo "::error::No WireGuard CI peer mapped for TARGET_VM='${TARGET_VM}'"; exit 1 ;;
           esac
           echo "address=${addr}" >> "$GITHUB_OUTPUT"
