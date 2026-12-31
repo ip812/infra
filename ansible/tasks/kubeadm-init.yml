@@ -16,6 +16,7 @@
     --control-plane-endpoint k8s-endpoint
     --pod-network-cidr=10.244.0.0/16
     --skip-phases=addon/kube-proxy
+    {% if ansible_facts.wg0.ipv4.address is defined %}--apiserver-cert-extra-sans {{ ansible_facts.wg0.ipv4.address }}{% endif %}
   when: not kubeadm_admin_conf.stat.exists
 
 - name: Ensure /root/.kube
