@@ -88,7 +88,7 @@
       token_secret="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c16)"
       expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
 
-      kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - <<SECRET
+      kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - >&2 <<SECRET
       apiVersion: v1
       kind: Secret
       metadata:
@@ -104,6 +104,9 @@
         auth-extra-groups: "system:bootstrappers:kubeadm:default-node-token"
       SECRET
 
+      # Only the token itself goes to stdout; kubectl's "secret/... created"
+      # message is redirected to stderr above so join_token.stdout is a single
+      # clean token (otherwise it word-splits into extra kubeadm join args).
       echo "$token_id.$token_secret"
     executable: /bin/bash
   register: join_token
