@@ -23,8 +23,8 @@ locals {
     # Node names follow helios-control-plane-N / helios-worker-N; the kubeadm
     # playbooks strip the -control-plane-N / -worker-N suffix so every node maps
     # to the same cluster (overlay + R2 prefix) "helios".
-    "helios-control-plane-1" = {
-      dispatch_target = "helios-control-plane-1"
+    "helios-control-plane-01" = {
+      dispatch_target = "helios-control-plane-01"
       wg_address      = "10.0.0.7"
       wg_private_key  = var.wg_helios_control_plane_01_private_key
       role            = "init"
@@ -33,8 +33,8 @@ locals {
       disk_size       = 20
     }
     # Example worker that joins the helios control plane:
-    # "helios-worker-1" = {
-    #   dispatch_target = "helios-worker-1"
+    # "helios-worker-01" = {
+    #   dispatch_target = "helios-worker-01"
     #   wg_address      = "10.0.0.8"
     #   wg_private_key  = var.wg_helios_worker_01_private_key
     #   role            = "join-worker"
