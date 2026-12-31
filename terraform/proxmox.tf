@@ -11,6 +11,32 @@ locals {
   }
 
   pm_vms = {
+    # Per-VM fields:
+    #   dispatch_target - target_vm passed to the kubeadm-init repository_dispatch (role=init only)
+    #   wg_address      - node WireGuard address (10.0.0.0/24)
+    #   wg_private_key  - node WireGuard private key
+    #   role            - "init" (default): bootstrap a fresh control plane via kubeadm-init
+    #                     "join-worker": kubeadm join as a worker
+    #                     "join-controlplane": kubeadm join as an additional control-plane node
+    #   join_endpoint   - control-plane IP to join (role=join-*); e.g. "10.0.0.7"
+    "helios" = {
+      dispatch_target = "helios-1"
+      wg_address      = "10.0.0.7"
+      wg_private_key  = var.wg_helios_01_private_key
+      role            = "init"
+      cores           = 2
+      memory          = 4096
+      disk_size       = 20
+    }
+    # Example worker that joins the helios control plane (token is a placeholder
+    # rendered in bootstrap.sh until real join credentials are wired up):
+    # "helios-worker-01" = {
+    #   dispatch_target = "helios-worker-01-1"
+    #   wg_address      = "10.0.0.8"
+    #   wg_private_key  = var.wg_helios_worker_01_private_key
+    #   role            = "join-worker"
+    #   join_endpoint   = "10.0.0.7"
+    # }
     # "shoot-o11y-01" = {
     #   dispatch_target = "shoot-o11y-01-1"
     #   wg_address      = "10.0.0.5"
@@ -58,6 +84,12 @@ resource "proxmox_virtual_environment_file" "user_data" {
     org                   = local.org
     gh_access_token       = var.gh_access_token
     dispatch_target       = each.value.dispatch_target
+    # role selects what the node does once WireGuard is up:
+    #   "init"              -> dispatch the kubeadm-init playbook (fresh control plane)
+    #   "join-worker"       -> kubeadm join as a worker
+    #   "join-controlplane" -> kubeadm join as an additional control-plane node
+    role          = try(each.value.role, "init")
+    join_endpoint = try(each.value.join_endpoint, "")
 }))}
     EOF
 }

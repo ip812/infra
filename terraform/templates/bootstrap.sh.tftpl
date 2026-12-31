@@ -34,10 +34,24 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
-# Trigger the "kubeadm-init" Ansible playbook.
+%{ if role == "init" ~}
+# role=init: trigger the "kubeadm-init" Ansible playbook to bootstrap a fresh
+# single control-plane cluster on this node.
 curl -fsSL -X POST \
     -H "Accept: application/vnd.github+json" \
     -H "Authorization: Bearer ${gh_access_token}" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "https://api.github.com/repos/${org}/infra/dispatches" \
     -d '{"event_type":"kubeadm-init","client_payload":{"target_vm":"${dispatch_target}"}}'
+%{ else ~}
+# role=${role}: join an existing cluster at ${join_endpoint}:6443.
+# NOTE: <TOKEN>, <CA_CERT_HASH>%{ if role == "join-controlplane" } and <CERT_KEY>%{ endif } are
+# placeholders. A real join token / CA hash%{ if role == "join-controlplane" } / certificate key%{ endif } must be
+# generated on the existing control plane (`kubeadm token create --print-join-command`%{ if role == "join-controlplane" }, `kubeadm init phase upload-certs --upload-certs`%{ endif })
+# and substituted before this command can succeed.
+kubeadm join ${join_endpoint}:6443 \
+    --token <TOKEN> \
+    --discovery-token-ca-cert-hash <CA_CERT_HASH>%{ if role == "join-controlplane" } \
+    --control-plane \
+    --certificate-key <CERT_KEY>%{ endif }
+%{ endif ~}

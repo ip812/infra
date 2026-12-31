@@ -129,6 +129,11 @@ variable "wg_shoot_mgnt_01_private_key" {
   sensitive = true
 }
 
+variable "wg_helios_01_private_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "cicd_ssh_public_key" {
   type      = string
   sensitive = true
