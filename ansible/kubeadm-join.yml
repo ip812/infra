@@ -5,14 +5,7 @@
   vars:
     org: "ip812"
     env: "prod"
-    # Flux overlay / R2 prefix of the cluster being joined. Defaults to the
-    # joining node's own suffix; override via --extra-vars when they differ.
     join_cluster_suffix: "{{ target | regex_replace('^' ~ env ~ '-', '') | regex_replace('-(control-plane|worker)-[0-9]+$', '') | regex_replace('-[0-9]+$', '') }}"
-    # Required (pass via --extra-vars from CI):
-    #   role            -> "join-worker" | "join-controlplane"
-    #   join_endpoint   -> control-plane IP/host to join (e.g. 10.0.0.7)
-    #   backups_access_key_id, backups_secret_access_key, cf_account_id
-    #   join_certificate_key (role=join-controlplane only)
     role: "join-worker"
     join_certificate_key: ""
     k8s_major: "1"

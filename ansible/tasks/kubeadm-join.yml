@@ -1,11 +1,3 @@
-# Join an existing cluster at {{ join_endpoint }}:6443.
-#
-# We don't carry a pre-minted join token (it would expire before the node runs
-# this). Instead we pull the admin client-data + CA cert that the control-plane
-# bootstrap uploaded to R2, reconstruct an admin kubeconfig, mint a fresh
-# bootstrap token via the API, derive the discovery CA hash locally, and then
-# run `kubeadm join`. The admin credentials are removed immediately afterwards.
-
 - name: Check if this node already joined the cluster
   stat:
     path: /etc/kubernetes/kubelet.conf
@@ -74,16 +66,10 @@
   no_log: true
   when: not kubelet_conf.stat.exists
 
-# `kubeadm token create` must run on a control-plane node, which this is not.
-# Instead create the bootstrap-token Secret directly via the admin kubeconfig
-# (the API-level equivalent).
 - name: Mint a bootstrap token via the API
   ansible.builtin.shell:
     cmd: |
       set -euo pipefail
-      # Over-read from /dev/urandom then filter, so the trailing head closing
-      # the pipe cannot SIGPIPE the generator under pipefail. 256 bytes
-      # reliably yields the needed alnum chars.
       token_id="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c6)"
       token_secret="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c16)"
       expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
@@ -104,9 +90,6 @@
         auth-extra-groups: "system:bootstrappers:kubeadm:default-node-token"
       SECRET
 
-      # Only the token itself goes to stdout; kubectl's "secret/... created"
-      # message is redirected to stderr above so join_token.stdout is a single
-      # clean token (otherwise it word-splits into extra kubeadm join args).
       echo "$token_id.$token_secret"
     executable: /bin/bash
   register: join_token
@@ -153,7 +136,7 @@
         --certificate-key {{ join_certificate_key }}
         --v=5
       register: join_controlplane
-      no_log: false
+      no_log: true
       when: role == "join-controlplane"
 
   rescue:
