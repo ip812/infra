@@ -23,7 +23,7 @@
     volumes:
       - "/etc/coredns/Corefile:/etc/coredns/Corefile:ro"
     ports:
-      - "10.0.0.1:53:53/udp"
       - "10.0.0.1:53:53/tcp"
+      - "10.0.0.1:53:53/udp"
     restart_policy: unless-stopped
     state: started
