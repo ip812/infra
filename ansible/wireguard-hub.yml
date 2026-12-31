@@ -41,6 +41,12 @@
   roles:
     - geerlingguy.docker
   tasks:
+    # Enables net.ipv4.ip_forward (+ k8s bridge sysctl / modules) so the hub
+    # routes spoke-to-spoke traffic, e.g. a worker node at 10.0.0.8 reaching the
+    # control-plane apiserver at 10.0.0.7. The wg0 PostUp adds the FORWARD/NAT
+    # iptables rules, but the kernel won't forward unless ip_forward is on.
+    - import_tasks: tasks/node-sysctl.yml
+
     - name: Render WireGuard server config
       template:
         src: templates/wg0.conf.j2
