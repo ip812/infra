@@ -100,7 +100,7 @@
       echo "$token_id.$token_secret"
     executable: /bin/bash
   register: join_token
-  no_log: false
+  no_log: true
   when: not kubelet_conf.stat.exists
 
 # The R2 blob is the base64 value from the kubeconfig's
