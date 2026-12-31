@@ -88,6 +88,8 @@ resource "aws_instance" "this" {
     org                   = local.org
     gh_access_token       = var.gh_access_token
     dispatch_target       = "shoot-work-01-1"
+    role                  = "init"
+    join_endpoint         = ""
   })
 
   root_block_device {
