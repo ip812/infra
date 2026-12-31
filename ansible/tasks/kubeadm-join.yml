@@ -71,33 +71,33 @@
 # Instead create the bootstrap-token Secret directly via the admin kubeconfig
 # (the API-level equivalent).
 - name: Mint a bootstrap token via the API
-  shell: |
-    set -euo pipefail
-    # Over-read from /dev/urandom then filter, so the trailing `head -c` closing
-    # the pipe can't SIGPIPE the generator under `pipefail` (tr </dev/urandom
-    # piped into head fails with rc=141). 256 bytes reliably yields >=16 alnum.
-    token_id="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c6)"
-    token_secret="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c16)"
-    expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
+  ansible.builtin.shell:
+    cmd: |
+      set -euo pipefail
+      # Over-read from /dev/urandom then filter, so the trailing head closing
+      # the pipe cannot SIGPIPE the generator under pipefail. 256 bytes
+      # reliably yields the needed alnum chars.
+      token_id="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c6)"
+      token_secret="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c16)"
+      expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
 
-    kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - <<SECRET
-    apiVersion: v1
-    kind: Secret
-    metadata:
-      name: bootstrap-token-$token_id
-      namespace: kube-system
-    type: bootstrap.kubernetes.io/token
-    stringData:
-      token-id: "$token_id"
-      token-secret: "$token_secret"
-      expiration: "$expiration"
-      usage-bootstrap-authentication: "true"
-      usage-bootstrap-signing: "true"
-      auth-extra-groups: "system:bootstrappers:kubeadm:default-node-token"
-    SECRET
+      kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - <<SECRET
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: bootstrap-token-$token_id
+        namespace: kube-system
+      type: bootstrap.kubernetes.io/token
+      stringData:
+        token-id: "$token_id"
+        token-secret: "$token_secret"
+        expiration: "$expiration"
+        usage-bootstrap-authentication: "true"
+        usage-bootstrap-signing: "true"
+        auth-extra-groups: "system:bootstrappers:kubeadm:default-node-token"
+      SECRET
 
-    echo "$token_id.$token_secret"
-  args:
+      echo "$token_id.$token_secret"
     executable: /bin/bash
   register: join_token
   no_log: true
