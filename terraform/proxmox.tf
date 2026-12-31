@@ -90,6 +90,13 @@ resource "proxmox_virtual_environment_file" "user_data" {
     #   "join-controlplane" -> kubeadm join as an additional control-plane node
     role          = try(each.value.role, "init")
     join_endpoint = try(each.value.join_endpoint, "")
+    # Consumed by join roles to pull admin client-data + CA from the R2
+    # kubeconfig bucket and mint a bootstrap token. Unused for role=init.
+    env                       = local.env
+    cf_account_id             = var.cf_account_id
+    backups_access_key_id     = var.backups_access_key_id
+    backups_secret_access_key = var.backups_secret_access_key
+    cluster_suffix            = try(each.value.join_cluster_suffix, each.key)
 }))}
     EOF
 }
