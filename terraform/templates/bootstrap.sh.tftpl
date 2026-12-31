@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+hostnamectl set-hostname "${dispatch_target}"
+
 apt update -y
 apt install -y wireguard
 
