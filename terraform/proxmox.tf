@@ -32,17 +32,16 @@ locals {
       memory          = 4096
       disk_size       = 20
     }
-    # Worker that joins the helios control plane:
-    "helios-worker-01" = {
-      dispatch_target = "helios-worker-01"
-      wg_address      = "10.0.0.8"
-      wg_private_key  = var.wg_helios_worker_01_private_key
-      role            = "join-worker"
-      join_endpoint   = "10.0.0.7"
-      cores           = 2
-      memory          = 4096
-      disk_size       = 20
-    }
+    # "helios-worker-01" = {
+    #   dispatch_target = "helios-worker-01"
+    #   wg_address      = "10.0.0.8"
+    #   wg_private_key  = var.wg_helios_worker_01_private_key
+    #   role            = "join-worker"
+    #   join_endpoint   = "10.0.0.7"
+    #   cores           = 2
+    #   memory          = 4096
+    #   disk_size       = 20
+    # }
     # "shoot-o11y-01" = {
     #   dispatch_target = "shoot-o11y-01-1"
     #   wg_address      = "10.0.0.5"
