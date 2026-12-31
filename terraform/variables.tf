@@ -134,6 +134,11 @@ variable "wg_helios_control_plane_01_private_key" {
   sensitive = true
 }
 
+variable "wg_helios_worker_01_private_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "cicd_ssh_public_key" {
   type      = string
   sensitive = true
