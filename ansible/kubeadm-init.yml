@@ -5,7 +5,7 @@
   vars:
     org: "ip812"
     env: "prod"
-    cluster_suffix: "{{ target | regex_replace('^' ~ env ~ '-', '') | regex_replace('-[0-9]+$', '') }}"
+    cluster_suffix: "{{ target | regex_replace('^' ~ env ~ '-', '') | regex_replace('-(control-plane|worker)-[0-9]+$', '') | regex_replace('-[0-9]+$', '') }}"
     flux_path_suffix: "{{ cluster_suffix }}"
     # Required (pass via --extra-vars from CI):
     #   dp_token, gh_access_token, backups_access_key_id, backups_secret_access_key, cf_account_id
