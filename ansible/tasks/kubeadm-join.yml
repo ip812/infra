@@ -125,27 +125,51 @@
   changed_when: false
   when: not kubelet_conf.stat.exists
 
-- name: Run kubeadm join (worker)
-  command: >
-    kubeadm join {{ join_endpoint }}:6443
-    --token {{ join_token.stdout }}
-    --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
-  no_log: true
-  when:
-    - not kubelet_conf.stat.exists
-    - role == "join-worker"
+- name: Join the cluster
+  when: not kubelet_conf.stat.exists
+  block:
+    - name: Run kubeadm join (worker)
+      command: >
+        kubeadm join {{ join_endpoint }}:6443
+        --token {{ join_token.stdout }}
+        --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
+        --v=5
+      register: join_worker
+      # no_log is off so the full kubeadm output (incl. the real failure reason)
+      # is visible in CI. The bootstrap token is short-lived (1h) and only valid
+      # on the private WireGuard network, so logging it during a join is low risk.
+      no_log: false
+      when: role == "join-worker"
 
-- name: Run kubeadm join (control-plane)
-  command: >
-    kubeadm join {{ join_endpoint }}:6443
-    --token {{ join_token.stdout }}
-    --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
-    --control-plane
-    --certificate-key {{ join_certificate_key }}
-  no_log: true
-  when:
-    - not kubelet_conf.stat.exists
-    - role == "join-controlplane"
+    - name: Run kubeadm join (control-plane)
+      command: >
+        kubeadm join {{ join_endpoint }}:6443
+        --token {{ join_token.stdout }}
+        --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
+        --control-plane
+        --certificate-key {{ join_certificate_key }}
+        --v=5
+      register: join_controlplane
+      no_log: false
+      when: role == "join-controlplane"
+
+  rescue:
+    - name: Show kubeadm join diagnostics
+      ansible.builtin.debug:
+        msg: >-
+          {{
+            (join_worker if role == 'join-worker' else join_controlplane)
+            | default({'stdout': '', 'stderr': '', 'msg': 'join task did not run'})
+          }}
+
+    - name: Fail with the captured kubeadm join output
+      ansible.builtin.fail:
+        msg: |
+          kubeadm join failed. Full output:
+          --- STDOUT ---
+          {{ (join_worker if role == 'join-worker' else join_controlplane).stdout | default('') }}
+          --- STDERR ---
+          {{ (join_worker if role == 'join-worker' else join_controlplane).stderr | default('') }}
 
 - name: Remove join working directory
   file:
