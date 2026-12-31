@@ -129,7 +129,7 @@ variable "wg_shoot_mgnt_01_private_key" {
   sensitive = true
 }
 
-variable "wg_helios_01_private_key" {
+variable "wg_helios_control_plane_01_private_key" {
   type      = string
   sensitive = true
 }

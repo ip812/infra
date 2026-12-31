@@ -26,7 +26,7 @@ locals {
     "helios-control-plane-1" = {
       dispatch_target = "helios-control-plane-1"
       wg_address      = "10.0.0.7"
-      wg_private_key  = var.wg_helios_01_private_key
+      wg_private_key  = var.wg_helios_control_plane_01_private_key
       role            = "init"
       cores           = 2
       memory          = 4096
