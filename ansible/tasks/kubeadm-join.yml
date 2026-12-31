@@ -1,0 +1,144 @@
+# Join an existing cluster at {{ join_endpoint }}:6443.
+#
+# We don't carry a pre-minted join token (it would expire before the node runs
+# this). Instead we pull the admin client-data + CA cert that the control-plane
+# bootstrap uploaded to R2, reconstruct an admin kubeconfig, mint a fresh
+# bootstrap token via the API, derive the discovery CA hash locally, and then
+# run `kubeadm join`. The admin credentials are removed immediately afterwards.
+
+- name: Check if this node already joined the cluster
+  stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf
+
+- name: Create join working directory
+  tempfile:
+    state: directory
+    suffix: kubeadm-join
+  register: join_workdir
+  when: not kubelet_conf.stat.exists
+
+- name: Pull admin client-data + CA from R2
+  shell: |
+    aws s3 cp "s3://{{ org }}-{{ env }}-kubeconfig-bucket/{{ join_cluster_suffix }}/{{ item }}" \
+      "{{ join_workdir.path }}/{{ item }}" \
+      --endpoint-url "https://{{ cf_account_id }}.r2.cloudflarestorage.com"
+  args:
+    executable: /bin/bash
+  loop:
+    - client-certificate-data.txt
+    - client-key-data.txt
+    - certificate-authority-data.txt
+  environment:
+    AWS_ACCESS_KEY_ID: "{{ backups_access_key_id }}"
+    AWS_SECRET_ACCESS_KEY: "{{ backups_secret_access_key }}"
+    AWS_DEFAULT_REGION: auto
+    AWS_DEFAULT_OUTPUT: json
+    AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+    AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  no_log: true
+  when: not kubelet_conf.stat.exists
+
+- name: Reconstruct admin kubeconfig from R2 blobs
+  shell: |
+    set -euo pipefail
+    cat > "{{ join_workdir.path }}/admin.conf" <<KUBECONFIG
+    apiVersion: v1
+    kind: Config
+    clusters:
+    - name: {{ join_cluster_suffix }}
+      cluster:
+        server: https://{{ join_endpoint }}:6443
+        certificate-authority-data: $(tr -d '\n' < "{{ join_workdir.path }}/certificate-authority-data.txt")
+    users:
+    - name: kubernetes-admin
+      user:
+        client-certificate-data: $(tr -d '\n' < "{{ join_workdir.path }}/client-certificate-data.txt")
+        client-key-data: $(tr -d '\n' < "{{ join_workdir.path }}/client-key-data.txt")
+    contexts:
+    - name: admin@{{ join_cluster_suffix }}
+      context:
+        cluster: {{ join_cluster_suffix }}
+        user: kubernetes-admin
+    current-context: admin@{{ join_cluster_suffix }}
+    KUBECONFIG
+  args:
+    executable: /bin/bash
+  no_log: true
+  when: not kubelet_conf.stat.exists
+
+# `kubeadm token create` must run on a control-plane node, which this is not.
+# Instead create the bootstrap-token Secret directly via the admin kubeconfig
+# (the API-level equivalent).
+- name: Mint a bootstrap token via the API
+  shell: |
+    set -euo pipefail
+    token_id="$(tr -dc 'a-z0-9' </dev/urandom | head -c6)"
+    token_secret="$(tr -dc 'a-z0-9' </dev/urandom | head -c16)"
+    expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
+
+    kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - <<SECRET
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: bootstrap-token-$token_id
+      namespace: kube-system
+    type: bootstrap.kubernetes.io/token
+    stringData:
+      token-id: "$token_id"
+      token-secret: "$token_secret"
+      expiration: "$expiration"
+      usage-bootstrap-authentication: "true"
+      usage-bootstrap-signing: "true"
+      auth-extra-groups: "system:bootstrappers:kubeadm:default-node-token"
+    SECRET
+
+    echo "$token_id.$token_secret"
+  args:
+    executable: /bin/bash
+  register: join_token
+  no_log: true
+  when: not kubelet_conf.stat.exists
+
+# The R2 blob is the base64 value from the kubeconfig's
+# certificate-authority-data, so decode it to PEM before hashing.
+- name: Derive the discovery CA cert hash
+  shell: |
+    set -euo pipefail
+    base64 -d "{{ join_workdir.path }}/certificate-authority-data.txt" > "{{ join_workdir.path }}/ca.crt"
+    echo "sha256:$(openssl x509 -in "{{ join_workdir.path }}/ca.crt" -pubkey -noout \
+      | openssl pkey -pubin -outform DER \
+      | openssl dgst -sha256 | awk '{print $2}')"
+  args:
+    executable: /bin/bash
+  register: ca_cert_hash
+  changed_when: false
+  when: not kubelet_conf.stat.exists
+
+- name: Run kubeadm join (worker)
+  command: >
+    kubeadm join {{ join_endpoint }}:6443
+    --token {{ join_token.stdout }}
+    --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
+  no_log: true
+  when:
+    - not kubelet_conf.stat.exists
+    - role == "join-worker"
+
+- name: Run kubeadm join (control-plane)
+  command: >
+    kubeadm join {{ join_endpoint }}:6443
+    --token {{ join_token.stdout }}
+    --discovery-token-ca-cert-hash {{ ca_cert_hash.stdout }}
+    --control-plane
+    --certificate-key {{ join_certificate_key }}
+  no_log: true
+  when:
+    - not kubelet_conf.stat.exists
+    - role == "join-controlplane"
+
+- name: Remove join working directory
+  file:
+    path: "{{ join_workdir.path }}"
+    state: absent
+  when: not kubelet_conf.stat.exists

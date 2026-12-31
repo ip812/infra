@@ -90,12 +90,6 @@ resource "aws_instance" "this" {
     dispatch_target       = "shoot-work-01-1"
     role                  = "init"
     join_endpoint         = ""
-    # Consumed by join roles only; required by templatefile() for all calls.
-    env                       = local.env
-    cf_account_id             = var.cf_account_id
-    backups_access_key_id     = var.backups_access_key_id
-    backups_secret_access_key = var.backups_secret_access_key
-    cluster_suffix            = "shoot-work-01"
   })
 
   root_block_device {

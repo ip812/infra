@@ -1,0 +1,27 @@
+- name: Join node to existing Kubernetes cluster (kubeadm)
+  hosts: "{{ target }}"
+  become: yes
+  gather_facts: yes
+  vars:
+    org: "ip812"
+    env: "prod"
+    # Flux overlay / R2 prefix of the cluster being joined. Defaults to the
+    # joining node's own suffix; override via --extra-vars when they differ.
+    join_cluster_suffix: "{{ target | regex_replace('^' ~ env ~ '-', '') | regex_replace('-[0-9]+$', '') }}"
+    # Required (pass via --extra-vars from CI):
+    #   role            -> "join-worker" | "join-controlplane"
+    #   join_endpoint   -> control-plane IP/host to join (e.g. 10.0.0.7)
+    #   backups_access_key_id, backups_secret_access_key, cf_account_id
+    #   join_certificate_key (role=join-controlplane only)
+    role: "join-worker"
+    join_certificate_key: ""
+    k8s_major: "1"
+    k8s_minor: "35"
+    k8s_patch: "6"
+  tasks:
+    - import_tasks: tasks/common.yml
+    - import_tasks: tasks/cri-containerd.yml
+    - import_tasks: tasks/crictl.yml
+    - import_tasks: tasks/aws-cli.yml
+    - import_tasks: tasks/kubeadm-install.yml
+    - import_tasks: tasks/kubeadm-join.yml
