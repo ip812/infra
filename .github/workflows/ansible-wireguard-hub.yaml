@@ -58,6 +58,7 @@ jobs:
             --extra-vars wg_shoot_o11y_01_public_key=${{ secrets.WG_SHOOT_O11Y_01_PUBLIC_KEY }}
             --extra-vars wg_shoot_mgnt_01_public_key=${{ secrets.WG_SHOOT_MGNT_01_PUBLIC_KEY }}
             --extra-vars wg_helios_control_plane_01_public_key=${{ secrets.WG_HELIOS_CONTROL_PLANE_01_PUBLIC_KEY }}
+            --extra-vars wg_helios_worker_01_public_key=${{ secrets.WG_HELIOS_WORKER_01_PUBLIC_KEY }}
             --extra-vars wg_cicd_shoot_work_01_public_key=${{ secrets.WG_CI_CD_SHOOT_WORK_01_PUBLIC_KEY }}
             --extra-vars wg_cicd_shoot_o11y_01_public_key=${{ secrets.WG_CI_CD_SHOOT_O11Y_01_PUBLIC_KEY }}
             --extra-vars wg_cicd_shoot_mgnt_01_public_key=${{ secrets.WG_CI_CD_SHOOT_MGNT_01_PUBLIC_KEY }}
