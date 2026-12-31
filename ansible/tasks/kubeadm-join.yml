@@ -73,8 +73,11 @@
 - name: Mint a bootstrap token via the API
   shell: |
     set -euo pipefail
-    token_id="$(tr -dc 'a-z0-9' </dev/urandom | head -c6)"
-    token_secret="$(tr -dc 'a-z0-9' </dev/urandom | head -c16)"
+    # Over-read from /dev/urandom then filter, so the trailing `head -c` closing
+    # the pipe can't SIGPIPE the generator under `pipefail` (tr </dev/urandom
+    # piped into head fails with rc=141). 256 bytes reliably yields >=16 alnum.
+    token_id="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c6)"
+    token_secret="$(head -c 256 /dev/urandom | tr -dc 'a-z0-9' | head -c16)"
     expiration="$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)"
 
     kubectl --kubeconfig="{{ join_workdir.path }}/admin.conf" create -f - <<SECRET
