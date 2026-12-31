@@ -54,7 +54,7 @@ jobs:
       TF_VAR_pm_api_token_id:              ${{ secrets.PM_API_TOKEN_ID }}
       TF_VAR_pm_api_token_secret:          ${{ secrets.PM_API_TOKEN_SECRET }}
       PROXMOX_VE_SSH_PRIVATE_KEY:          ${{ secrets.CICD_SSH_PRIVATE_KEY }}
-                                                        
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -65,7 +65,7 @@ jobs:
       - name: Set up WireGuard
         uses: ./.github/actions/wireguard
         with:
-          cicd_private_key: ${{ secrets.WG_CICD_PRIVATE_KEY }}
+          cicd_private_key: ${{ secrets.WG_CI_CD_PRIVATE_KEY }}
           proxmox_public_key: ${{ secrets.WG_PROXMOX_PUBLIC_KEY }}
 
       - name: Terraform init

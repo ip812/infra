@@ -35,7 +35,7 @@ jobs:
       - name: Set up WireGuard
         uses: ./.github/actions/wireguard
         with:
-          cicd_private_key: ${{ secrets.WG_CICD_PRIVATE_KEY }}
+          cicd_private_key: ${{ secrets.WG_CI_CD_PRIVATE_KEY }}
           proxmox_public_key: ${{ secrets.WG_PROXMOX_PUBLIC_KEY }}
 
       - name: Install Ansible requirements
@@ -53,7 +53,7 @@ jobs:
             --user root
             --extra-vars wg_proxmox_private_key=${{ secrets.WG_PROXMOX_PRIVATE_KEY }}
             --extra-vars wg_work_laptop_public_key=${{ secrets.WG_WORK_LAPTOP_PUBLIC_KEY }}
-            --extra-vars wg_cicd_public_key=${{ secrets.WG_CICD_PUBLIC_KEY }}
+            --extra-vars wg_cicd_public_key=${{ secrets.WG_CI_CD_PUBLIC_KEY }}
             --extra-vars wg_shoot_work_01_public_key=${{ secrets.WG_SHOOT_WORK_01_PUBLIC_KEY }}
             --extra-vars wg_shoot_o11y_01_public_key=${{ secrets.WG_SHOOT_O11Y_01_PUBLIC_KEY }}
             --extra-vars wg_shoot_mgnt_01_public_key=${{ secrets.WG_SHOOT_MGNT_01_PUBLIC_KEY }}

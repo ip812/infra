@@ -19,7 +19,7 @@ runs:
     - name: Bring up WireGuard
       shell: bash
       env:
-        WG_CICD_PRIVATE_KEY: ${{ inputs.cicd_private_key }}
+        WG_CI_CD_PRIVATE_KEY: ${{ inputs.cicd_private_key }}
         WG_PROXMOX_PUBLIC_KEY: ${{ inputs.proxmox_public_key }}
         WG_ADDRESS: ${{ inputs.address }}
       run: |
@@ -27,7 +27,7 @@ runs:
         sudo apt-get install -y wireguard-tools
         cat <<EOF | sudo tee /etc/wireguard/wg0.conf > /dev/null
         [Interface]
-        PrivateKey = ${WG_CICD_PRIVATE_KEY}
+        PrivateKey = ${WG_CI_CD_PRIVATE_KEY}
         Address = ${WG_ADDRESS}
         DNS = 10.0.0.1
 
