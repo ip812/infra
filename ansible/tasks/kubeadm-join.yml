@@ -11,6 +11,13 @@
     path: /etc/kubernetes/kubelet.conf
   register: kubelet_conf
 
+- name: Map k8s-endpoint to the control-plane in /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ join_endpoint }}  k8s-endpoint"
+    state: present
+  when: not kubelet_conf.stat.exists
+
 - name: Create join working directory
   tempfile:
     state: directory
